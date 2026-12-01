@@ -1,6 +1,13 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { buildPrompt } = require('../lib/prompt');
+const { buildPrompt, pickDirection } = require('../lib/prompt');
+
+test('EN->DE is picked twice as often as DE->EN', () => {
+  const n = 3000;
+  let en = 0;
+  for (let i = 0; i < n; i++) if (pickDirection(() => i / n) === 'en') en++;
+  assert.strictEqual(en, 2000);
+});
 
 const card = { de: 'erledigen', en: 'to complete', example: 'Ich erledige es.' };
 
