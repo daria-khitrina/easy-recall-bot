@@ -96,3 +96,17 @@ test('old-format buttons without direction still work', async () => {
   assert.ok(calls.some((c) => c.method === 'editMessageReplyMarkup'));
   assert.strictEqual(calls.at(-1).method, 'sendMessage');
 });
+
+test('/words lists cards and /delete removes them by number', async () => {
+  const { calls, send, db } = setup();
+  await send('a, A\nb, B\nc, C');
+  await send('/words', cmd('words'));
+  assert.match(calls.at(-2).payload.text, /1\. a — A\n2\. b — B\n3\. c — C/);
+
+  await send('/delete 1 3 99', cmd('delete'));
+  assert.match(calls.at(-1).payload.text, /Deleted 2 of 3 cards/);
+  assert.deepStrictEqual(db[42].cards.map((c) => c.de), ['b']);
+
+  await send('/delete', cmd('delete'));
+  assert.match(calls.at(-1).payload.text, /Usage/);
+});
