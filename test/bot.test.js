@@ -110,3 +110,21 @@ test('/words lists cards and /delete removes them by number', async () => {
   await send('/delete', cmd('delete'));
   assert.match(calls.at(-1).payload.text, /Usage/);
 });
+
+test('/pause silences review for the whole bot until /resume', async () => {
+  const { calls, send, db } = setup();
+  await send('a, A\nb, B');
+  await send('/pause 7', cmd('pause'));
+  assert.match(calls.at(-1).payload.text, /Paused for 7 days/);
+  assert.ok(db[42].pausedUntil > Date.now() + 6.9 * 86400000);
+
+  await send('/review', cmd('review'));
+  assert.match(calls.at(-1).payload.text, /Paused/);
+
+  await send('/pause 5', cmd('pause')); // only 3, 7 or 14
+  assert.match(calls.at(-1).payload.text, /Usage/);
+
+  await send('/resume', cmd('resume'));
+  await send('/review', cmd('review'));
+  assert.strictEqual(calls.at(-1).payload.parse_mode, 'MarkdownV2');
+});

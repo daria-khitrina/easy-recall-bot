@@ -22,7 +22,7 @@ test('new user gets empty data; saved data round-trips per user', async () => {
   delete process.env.NETLIFY_SITE_ID;
   delete process.env.NETLIFY_AUTH_TOKEN;
   const store = blobStore();
-  assert.deepStrictEqual(await store.load(1), { cards: [], nextId: 1, lastReminderSlot: null });
+  assert.deepStrictEqual(await store.load(1), { cards: [], nextId: 1, lastReminderSlot: null, pausedUntil: 0 });
   await store.save(1, { cards: [{ id: 1 }], nextId: 2, lastReminderSlot: 'x' });
   assert.strictEqual((await store.load(1)).nextId, 2);
   assert.strictEqual((await store.load(2)).nextId, 1);
